@@ -1,0 +1,1 @@
+ALTER TABLE "gst_verifications" ADD COLUMN "taxpayer_details" jsonb NOT NULL;
