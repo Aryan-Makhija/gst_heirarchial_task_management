@@ -378,20 +378,6 @@ export default function GstVerificationForm() {
                                 </p>
 
                                 <p className="text-slate-700">
-                                    <strong className="text-slate-900">Company ID:</strong>{" "}
-                                    <span className="font-mono text-xs text-slate-800">
-                                        {registrationResult.company?.id}
-                                    </span>
-                                </p>
-
-                                <p className="text-slate-700">
-                                    <strong className="text-slate-900">Membership ID:</strong>{" "}
-                                    <span className="font-mono text-xs text-slate-800">
-                                        {registrationResult.membershipId}
-                                    </span>
-                                </p>
-
-                                <p className="text-slate-700">
                                     <strong className="text-slate-900">Role:</strong>{" "}
                                     <span className="inline-block rounded-full border border-indigo-200 bg-indigo-50 px-3 py-0.5 text-xs font-semibold text-indigo-700">
                                         Admin
