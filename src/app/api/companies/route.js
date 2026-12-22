@@ -32,12 +32,12 @@ export async function POST(request) {
     let createdMembershipId = null;
 
     try {
-        // 1. Authenticate the user
+        
         const { user, response } = await requireApiAuth();
 
         if (response) return response;
 
-        // 2. Validate request
+     
         const body = await request.json();
         const validation = registrationSchema.safeParse(body);
 
@@ -54,7 +54,6 @@ export async function POST(request) {
 
         const { verificationId } = validation.data;
 
-        // 3. Retrieve the successful verification belonging to this user
         const [verification] = await db
             .select()
             .from(gstVerifications)
@@ -79,7 +78,7 @@ export async function POST(request) {
             );
         }
 
-        // 4. Validate the taxpayer snapshot stored by the verification API
+        
         const taxpayerValidation = taxpayerSchema.safeParse(
             verification.taxpayerDetails
         );
@@ -108,7 +107,7 @@ export async function POST(request) {
             );
         }
 
-        // 5. Check whether this GSTIN is already registered
+        //  Check whether this GSTIN is already registered
         const [existingCompany] = await db
             .select({ id: companies.id })
             .from(companies)
@@ -125,7 +124,7 @@ export async function POST(request) {
             );
         }
 
-        // 6. Create the company using verified taxpayer information
+        // Create the company using verified taxpayer information
         const [newCompany] = await db
             .insert(companies)
             .values({
@@ -145,7 +144,7 @@ export async function POST(request) {
 
         createdCompanyId = newCompany.id;
 
-        // 7. Create the owner membership
+        // Create the owner membership
         const [membership] = await db
             .insert(companyMemberships)
             .values({
@@ -160,7 +159,7 @@ export async function POST(request) {
 
         createdMembershipId = membership.id;
 
-        // 8. Mark the verification as confirmed and associated
+        // Mark the verification as confirmed and associated
         await db
             .update(gstVerifications)
             .set({

@@ -8,12 +8,12 @@ import { requireApiAuth } from "@/lib/api-auth";
 
 export async function GET() {
   try {
-    // 1. Authenticate the user
+   
     const { user, response } = await requireApiAuth();
 
     if (response) return response;
 
-    // 2. Find all active company memberships
+
     const memberships = await db
       .select({
         membership: {
@@ -47,7 +47,7 @@ export async function GET() {
         )
       );
 
-    // 3. Return the user's company memberships
+
     return NextResponse.json({
       success: true,
       count: memberships.length,

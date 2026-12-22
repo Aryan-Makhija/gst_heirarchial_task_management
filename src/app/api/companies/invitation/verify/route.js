@@ -17,7 +17,7 @@ function hashToken(token) {
 
 export async function GET(request) {
   try {
-    // 1. Read invitation token
+    
     const { searchParams } = new URL(request.url);
     const token = searchParams.get("token");
 
@@ -31,10 +31,10 @@ export async function GET(request) {
       );
     }
 
-    // 2. Hash the token before querying the database
+    // Hash the token before querying the database
     const tokenHash = hashToken(token);
 
-    // 3. Find invitation and related company details
+    // Find invitation and related company details
     const [result] = await db
       .select({
         invitation: {
@@ -80,7 +80,7 @@ export async function GET(request) {
       );
     }
 
-    // 4. Check invitation status
+    // Check invitation status
     if (result.invitation.status !== "pending") {
       return NextResponse.json(
         {
@@ -91,7 +91,7 @@ export async function GET(request) {
       );
     }
 
-    // 5. Check expiration
+    // Check expiration
     if (new Date(result.invitation.expiresAt) <= new Date()) {
       return NextResponse.json(
         {
@@ -102,7 +102,7 @@ export async function GET(request) {
       );
     }
 
-    // 6. Return safe invitation details
+    // Return safe invitation details
     return NextResponse.json({
       success: true,
       message: "Invitation is valid",

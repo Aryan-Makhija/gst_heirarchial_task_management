@@ -26,12 +26,12 @@ function hashToken(token) {
 
 export async function POST(request) {
     try {
-        // 1. Authenticate user
+   
         const { user, response } = await requireApiAuth();
 
         if (response) return response;
 
-        // 2. Validate request body
+
         const body = await request.json();
         const validation = invitationSchema.safeParse(body);
 
@@ -49,7 +49,7 @@ export async function POST(request) {
         const { companyId, designation, role } = validation.data;
         const email = validation.data.email.toLowerCase();
 
-        // 3. Verify admin membership
+        // Verify admin membership
         const [adminMembership] = await db
             .select({
                 id: companyMemberships.id,
@@ -75,7 +75,7 @@ export async function POST(request) {
             );
         }
 
-        // 4. Check whether the user already belongs to this company
+        // Check whether the user already belongs to this company
         const [existingUser] = await db
             .select({ id: users.id })
             .from(users)
@@ -105,7 +105,7 @@ export async function POST(request) {
             }
         }
 
-        // 5. Check for an existing unexpired pending invitation
+        //Check for an existing unexpired pending invitation
         const [existingInvitation] = await db
             .select({
                 id: invitations.id,
@@ -136,7 +136,7 @@ export async function POST(request) {
             );
         }
 
-        // 6. Generate secure invitation token
+        // Generate secure invitation token
         const token = randomBytes(32).toString("hex");
         const tokenHash = hashToken(token);
 
@@ -144,7 +144,7 @@ export async function POST(request) {
             Date.now() + 7 * 24 * 60 * 60 * 1000
         );
 
-        // 7. Save invitation
+        //Save invitation
         const [invitation] = await db
             .insert(invitations)
             .values({
@@ -166,7 +166,7 @@ export async function POST(request) {
                 expiresAt: invitations.expiresAt,
             });
 
-        // 8. Temporary development link.
+        // Temporary development link.
         // Replace this with email delivery before production.
         const baseUrl =
             process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";

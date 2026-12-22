@@ -73,12 +73,10 @@ export default function GstVerificationForm() {
     const [busy, setBusy] = useState(false);
     const [result, setResult] = useState(null);
 
-    console.log(result)
 
     const [registering, setRegistering] = useState(false);
     const [registrationResult, setRegistrationResult] = useState(null);
-    // console.log(result.verificationRecordId)
-    console.log(verificationId)
+
     function newVerification() {
         const id = crypto.randomUUID();
         idRef.current = id;
@@ -150,7 +148,6 @@ export default function GstVerificationForm() {
         const onHide = () => endSession(idRef.current);
         window.addEventListener("pagehide", onHide);
         return () => { window.removeEventListener("pagehide", onHide); endSession(idRef.current); };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     async function onSubmit(e) {
@@ -284,9 +281,7 @@ export default function GstVerificationForm() {
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 className="text-xl font-bold tracking-tight text-slate-900">Results</h2>
-                                <p className="mt-1 text-xs font-medium text-emerald-700">
-                                    Verification saved (record {result.verificationRecordId}).
-                                </p>
+                            
                             </div>
                             <button
                                 type="button"

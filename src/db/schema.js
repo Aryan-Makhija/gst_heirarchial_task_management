@@ -14,9 +14,9 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 
-// ==========================================
+
 // ENUMS
-// ==========================================
+
 
 export const companyRoleEnum = pgEnum("company_role", [
   "admin",
@@ -57,9 +57,9 @@ export const taskPriorityEnum = pgEnum("task_priority", [
   "high",
 ]);
 
-// ==========================================
+
 // 1. USERS
-// ==========================================
+
 
 export const users = pgTable(
   "users",
@@ -86,9 +86,9 @@ export const users = pgTable(
   }
 );
 
-// ==========================================
+
 // 2. SESSIONS
-// ==========================================
+
 
 export const sessions = pgTable(
   "sessions",
@@ -117,9 +117,9 @@ export const sessions = pgTable(
   ]
 );
 
-// ==========================================
+
 // 3. COMPANIES
-// ==========================================
+
 
 export const companies = pgTable(
   "companies",
@@ -163,9 +163,9 @@ export const companies = pgTable(
   ]
 );
 
-// ==========================================
+
 // 4. GST VERIFICATIONS
-// ==========================================
+
 
 export const gstVerifications = pgTable(
   "gst_verifications",
@@ -207,9 +207,9 @@ export const gstVerifications = pgTable(
   ]
 );
 
-// ==========================================
+
 // 5. DEPARTMENTS
-// ==========================================
+
 
 export const departments = pgTable(
   "departments",
@@ -236,9 +236,9 @@ export const departments = pgTable(
   ]
 );
 
-// ==========================================
+
 // 6. COMPANY MEMBERSHIPS
-// ==========================================
+
 
 export const companyMemberships = pgTable(
   "company_memberships",
@@ -286,9 +286,9 @@ export const companyMemberships = pgTable(
   ]
 );
 
-// ==========================================
+
 // 7. INVITATIONS
-// ==========================================
+
 
 export const invitations = pgTable(
   "invitations",
@@ -347,9 +347,9 @@ export const invitations = pgTable(
   ]
 );
 
-// ==========================================
+
 // 8. TASKS
-// ==========================================
+
 
 export const tasks = pgTable(
   "tasks",
@@ -412,9 +412,9 @@ export const tasks = pgTable(
   ]
 );
 
-// ==========================================
+
 // 9. TASK COMMENTS
-// ==========================================
+
 
 export const taskComments = pgTable(
   "task_comments",
@@ -442,9 +442,9 @@ export const taskComments = pgTable(
   ]
 );
 
-// ==========================================
+
 // 10. TASK ACTIVITIES
-// ==========================================
+
 
 export const taskActivities = pgTable(
   "task_activities",

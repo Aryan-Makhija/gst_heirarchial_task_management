@@ -66,56 +66,27 @@ export default function CompanyDashboard() {
     fetchCompanyDetails();
   }, [fetchCompanyDetails]);
 
-  // async function handleLogout() {
-  //   setLoggingOut(true);
-  //   setError("");
-
-  //   try {
-  //     const response = await fetch("/api/auth/logout", {
-  //       method: "POST",
-  //       credentials: "include",
-  //     });
-
-  //     if (!response.ok) {
-  //       const data = await response.json().catch(() => ({}));
-  //       throw new Error(data.message || "Logout failed");
-  //     }
-
-  //     router.replace("/login");
-  //     router.refresh();
-  //   } catch (err) {
-  //     console.error("Logout error:", err);
-  //     setError(err.message || "Unable to logout. Please try again.");
-  //     setLoggingOut(false);
-  //   }
-  // }
-
-
   async function handleLogout() {
-  console.log("Logout clicked");
+
 
   setLoggingOut(true);
   setError("");
 
   try {
-    console.log("Calling logout API...");
+
 
     const response = await fetch("/api/auth/logout", {
       method: "POST",
       credentials: "include",
     });
 
-    console.log("Logout API status:", response.status);
 
     const data = await response.json();
-
-    console.log("Logout API response:", data);
 
     if (!response.ok || !data.success) {
       throw new Error(data.message || "Logout failed");
     }
 
-    console.log("Logout successful. Redirecting...");
 
     window.location.href = "/login";
   } catch (err) {

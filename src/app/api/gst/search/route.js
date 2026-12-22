@@ -2,14 +2,12 @@
 import { validateGstin } from "@/lib/gst/validate";
 import { extractTaxpayerDetails } from "@/lib/gst/extract";
 import { reply, isUuid, rateLimit, getSession, destroySession, fetchTaxpayer, fetchGoods } from "@/lib/gst/server";
-// import { db } from "@/db";                                  // adjust to your drizzle client path
-// import { gstVerifications } from "@/db/schema";             // adjust to your schema path
+
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/db";
 import { gstVerifications } from "@/db/schema";
 
-// export const runtime = "nodejs";
-// export const dynamic = "force-dynamic";
+
 
 export async function POST(req) {
   const user = await getCurrentUser();
