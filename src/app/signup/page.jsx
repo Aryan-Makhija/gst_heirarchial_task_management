@@ -6,7 +6,7 @@ export default function SignupPage() {
 
     <main>
       <Suspense fallback={<p> Loading ... Login Page</p>}>
-        <AuthForm mode="login" />;
+        <AuthForm mode="signup" />;
 
       </Suspense>
 
