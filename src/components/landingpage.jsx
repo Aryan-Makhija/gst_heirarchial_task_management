@@ -1,12 +1,10 @@
+
 "use client";
-
-
-
-
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
 const FEATURES = [
   {
     title: "GST-Based Company Registration",
@@ -105,8 +103,11 @@ const SAMPLE_TASKS = [
 ];
 
 export default function LandingPageComponent() {
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState("All");
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const filteredTasks =
     activeFilter === "All"
@@ -119,14 +120,9 @@ export default function LandingPageComponent() {
     return "bg-indigo-50 text-indigo-700 ring-indigo-200";
   };
 
-
-
-  const router = useRouter();
-
-  const [checkingAuth, setCheckingAuth] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
   useEffect(() => {
+    let active = true;
+
     async function checkAuth() {
       try {
         const response = await fetch("/api/auth/me", {
@@ -134,27 +130,32 @@ export default function LandingPageComponent() {
           cache: "no-store",
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
+        if (!active) return;
 
-        setIsAuthenticated(response.ok && data.success && !!data.user);
+        setIsAuthenticated(Boolean(response.ok && data.success && data.user));
       } catch (error) {
         console.error("Auth check failed:", error);
-        setIsAuthenticated(false);
+        if (active) setIsAuthenticated(false);
       } finally {
-        setCheckingAuth(false);
+        if (active) setCheckingAuth(false);
       }
     }
 
     checkAuth();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  function handleGetStarted() {
+  function handlePrimaryAction() {
     if (checkingAuth) return;
-
+    setMobileMenuOpen(false);
     router.push(isAuthenticated ? "/dashboard" : "/signup");
   }
+
   return (
-    <div id="home" className="min-h-screen bg-white text-slate-900 scroll-smooth">
+    <div id="home" className="min-h-screen scroll-smooth bg-white text-slate-900">
       {/* A. Navigation Bar */}
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
@@ -187,22 +188,35 @@ export default function LandingPageComponent() {
             </a>
           </nav>
 
-          {/* Desktop Auth Buttons */}
+          {/* Desktop Auth / Dashboard Controls */}
           <div className="hidden items-center gap-3 md:flex">
-            <Link
-              href="/login"
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
-            >
-              Login
-            </Link>
-            <button
-              type="button"
-              onClick={handleGetStarted}
-              disabled={checkingAuth}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {checkingAuth ? "Please wait..." : "Get Started"}
-            </button>
+            {checkingAuth ? (
+              <div className="h-9 w-36 animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />
+            ) : isAuthenticated ? (
+              <Link
+                href="/dashboard"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+              >
+                Dashboard
+                <span aria-hidden="true">→</span>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-900"
+                >
+                  Login
+                </Link>
+                <button
+                  type="button"
+                  onClick={handlePrimaryAction}
+                  className="inline-flex h-10 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                >
+                  Get Started
+                </button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -246,21 +260,35 @@ export default function LandingPageComponent() {
               ))}
             </nav>
             <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4">
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full rounded-lg border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-              >
-                Login
-              </Link>
-              <button
-                type="button"
-                onClick={handleGetStarted}
-                disabled={checkingAuth}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
-              >
-                {checkingAuth ? "Please wait..." : "Get Started"}
-              </button>
+              {checkingAuth ? (
+                <div className="h-10 w-full animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />
+              ) : isAuthenticated ? (
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                >
+                  Dashboard
+                  <span aria-hidden="true">→</span>
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex h-10 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    Login
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handlePrimaryAction}
+                    className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                  >
+                    Get Started
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -287,20 +315,33 @@ export default function LandingPageComponent() {
               </p>
 
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={handleGetStarted}
-                  disabled={checkingAuth}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
-                >
-                  {checkingAuth ? "Please wait..." : "Get Started"}
-                </button>
-                <Link
-                  href="/login"
-                  className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:w-auto"
-                >
-                  Login
-                </Link>
+                {checkingAuth ? (
+                  <div className="h-11 w-48 animate-pulse rounded-lg bg-slate-200" aria-hidden="true" />
+                ) : isAuthenticated ? (
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 sm:w-auto"
+                  >
+                    Go to Dashboard
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrimaryAction}
+                      className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-indigo-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 sm:w-auto"
+                    >
+                      Get Started
+                    </button>
+                    <Link
+                      href="/login"
+                      className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:w-auto"
+                    >
+                      Login
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
 
@@ -333,10 +374,11 @@ export default function LandingPageComponent() {
                         key={tab}
                         type="button"
                         onClick={() => setActiveFilter(tab)}
-                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${activeFilter === tab
-                          ? "bg-white text-indigo-700 shadow-sm"
-                          : "text-slate-600 hover:text-slate-900"
-                          }`}
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                          activeFilter === tab
+                            ? "bg-white text-indigo-700 shadow-sm"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
                       >
                         {tab}
                       </button>
@@ -520,20 +562,33 @@ export default function LandingPageComponent() {
                 department today.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={handleGetStarted}
-                  disabled={checkingAuth}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
-                >
-                  {checkingAuth ? "Please wait..." : "Get Started"}
-                </button>
-                <Link
-                  href="/login"
-                  className="inline-flex w-full items-center justify-center rounded-lg border border-indigo-400 px-7 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 sm:w-auto"
-                >
-                  Login to Workspace
-                </Link>
+                {checkingAuth ? (
+                  <div className="h-11 w-48 animate-pulse rounded-lg bg-indigo-500/80" aria-hidden="true" />
+                ) : isAuthenticated ? (
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-7 text-sm font-semibold text-indigo-600 shadow-sm transition hover:bg-indigo-50 sm:w-auto"
+                  >
+                    Go to Dashboard
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrimaryAction}
+                      className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-white px-7 text-sm font-semibold text-indigo-600 shadow-sm transition hover:bg-indigo-50 sm:w-auto"
+                    >
+                      Get Started
+                    </button>
+                    <Link
+                      href="/login"
+                      className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-indigo-400 px-7 text-sm font-semibold text-white transition hover:bg-indigo-500 sm:w-auto"
+                    >
+                      Login to Workspace
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -567,12 +622,20 @@ export default function LandingPageComponent() {
             <a href="#how-it-works" className="transition hover:text-indigo-600">
               How It Works
             </a>
-            <Link href="/login" className="transition hover:text-indigo-600">
-              Login
-            </Link>
-            <Link href="/signup" className="transition hover:text-indigo-600">
-              Sign Up
-            </Link>
+            {isAuthenticated ? (
+              <Link href="/dashboard" className="transition hover:text-indigo-600">
+                Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="transition hover:text-indigo-600">
+                  Login
+                </Link>
+                <Link href="/signup" className="transition hover:text-indigo-600">
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
